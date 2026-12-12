@@ -1,0 +1,90 @@
+# Tesla Solar Bot site and array configuration
+# Copy this file to config.toml (same folder) and fill in your own values.
+# CLI flags (--lat, --lon, --timezone, --panel-watts, --system-kw, --temp-coeff,
+# --step-minutes, --plane) override any of these values.
+
+# Your site location in decimal degrees. North and east are positive;
+# south and west are negative. The values below are placeholders.
+lat = 40.0
+lon = -75.0
+
+# IANA timezone name for your site. Day boundaries and clock times use this.
+timezone = "America/New_York"
+
+# Site elevation above sea level, in metres (used by the clear-sky model).
+elevation_m = 30
+
+# Ground reflectance, 0 to 1. 0.2 is typical for grass/roofs; snow is higher.
+albedo = 0.2
+
+# Panel power temperature coefficient, as a fraction per °C relative to 25 °C.
+# Take it from your panel datasheet (often between -0.30 and -0.40 %/°C).
+# Placeholder: -0.35 %/°C.
+temp_coeff = -0.0035
+
+# Nameplate watts per panel, from your panel datasheet or install paperwork.
+# Only affects the estimated kWh, not the 0-100 scores. Placeholder: 400 W.
+# Set panel_watts_is_assumption = false once you have confirmed the rating.
+# Alternatively set system_kw (total DC kW) instead of panel_watts.
+panel_watts = 400
+panel_watts_is_assumption = true
+
+# Roof planes (arrays). Add one [[planes]] block per roof face that has panels.
+#   name     any label (shown in the report)
+#   azimuth  PV convention: 0 = north, 90 = east, 180 = south, 270 = west
+#   tilt     degrees from horizontal; or use pitch = "4/12" instead of tilt
+#   panels   number of panels on that face
+#   watts    optional; overrides panel_watts for this face only
+#
+# Example 1: a single south-facing array.
+[[planes]]
+name = "south"
+azimuth = 180
+tilt = 30
+panels = 10
+
+# Example 2: an east/west split roof (uncomment both blocks, and remove or keep
+# the south block above as needed).
+# [[planes]]
+# name = "east"
+# azimuth = 90
+# pitch = "4/12"          # roof pitch; converted to tilt (4/12 ≈ 18.43°)
+# panels = 12
+#
+# [[planes]]
+# name = "west"
+# azimuth = 270
+# pitch = "4/12"
+# panels = 12
+
+# Weather inputs (optional). The weather-adjusted score blends up to three
+# free sources. Open-Meteo provides real irradiance; NWS (US only) and MET
+# Norway provide cloud cover, so Open-Meteo counts double by default.
+# Set a weight to 0 to turn a source off.
+[weather]
+# NWS and MET Norway ask for a descriptive User-Agent with a contact.
+# Add your own contact email or site URL if you like, but do not use an
+# example.com address: MET Norway rejects those with HTTP 403.
+user_agent = "TeslaSolarBot/1.0 (personal use)"
+# cache_dir = "weather_cache"   # relative paths are relative to this folder
+
+[weather.weights]
+open-meteo = 2.0
+nws = 1.0
+met-norway = 1.0
+
+# Tesla Fleet API settings for tesla_fleet.py (optional; environment variables
+# TESLA_KEY_DOMAIN, TESLA_REDIRECT_URI, TESLA_REGION, TESLA_ENERGY_SITE_ID and
+# TESLA_TIMEZONE override these).
+[tesla]
+# Domain where you host the public key (no https://).
+key_domain = "<you>.github.io"
+# Must match an Allowed Redirect URI in your Tesla developer app.
+redirect_uri = "http://localhost:8585/callback"
+# Fleet API region: na (North America, Asia-Pacific), eu (Europe, Middle East,
+# Africa) or cn (China).
+region = "na"
+# Optional: set if your account has more than one energy site.
+# energy_site_id = 0
+# Optional: timezone for daily totals; defaults to the timezone above.
+# timezone = "America/New_York"
