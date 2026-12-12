@@ -1,0 +1,33 @@
+# Your own configuration (keep config.example.toml)
+config.toml
+config.json
+
+# Secrets: never commit these
+private-key.pem
+tokens.json
+credentials.env
+.oauth_state
+
+# Generated data
+weather_cache/
+production_log.csv
+*.bak*
+
+# Python
+__pycache__/
+*.pyc
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
