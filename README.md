@@ -1,5 +1,7 @@
 # Tesla Solar Bot
 
+By Scott Archer ([@ScottTArcher](https://x.com/ScottTArcher) on X).
+
 A small set of Python scripts for a home solar system:
 
 1. **Daily solar score** (`tesla_solar_bot.py`) scores any day from **0 to 100**
