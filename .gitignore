@@ -16,3 +16,7 @@ production_log.csv
 # Python
 __pycache__/
 *.pyc
+
+
+# Daily chart output
+charts/

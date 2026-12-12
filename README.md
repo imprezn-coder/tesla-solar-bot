@@ -24,10 +24,10 @@ Not affiliated with or endorsed by Tesla, Inc.
 
 - Python 3.11 or newer (`tomllib` and `zoneinfo` are in the standard library).
 - The scoring script needs no third-party packages. The Tesla client needs
-  `requests`:
+  `requests`, and the daily chart needs `matplotlib`:
 
 ```bash
-python3 -m pip install requests
+python3 -m pip install requests matplotlib
 ```
 
 Download or clone this repository, then:
@@ -123,6 +123,35 @@ unavailable and the other sources are used.
 The scripts model irradiance and a simple DC temperature correction. They do not
 model inverter clipping, soiling, snow, shading, wiring loss or utility rates.
 kWh figures are DC estimates at the panel.
+
+## Daily chart
+
+`daily_chart.py` draws a 1200x1000 PNG for the daily report. It needs
+`matplotlib`:
+
+```bash
+python3 -m pip install matplotlib
+python3 daily_chart.py                  # today
+python3 daily_chart.py --date 2026-06-19
+python3 daily_chart.py --config /path/to/other.toml
+```
+
+It writes `charts/solar-YYYY-MM-DD.png` next to the script and prints the path.
+
+- **Top panel:** the last 14 days of actual production (kWh) from
+  `production_log.csv`, the log that `tesla_fleet.py backfill` writes, as bars,
+  with the clear-sky max for each day as a line. Days without a log row are
+  marked "no data", and a day that is not final yet is shown lighter with a `*`.
+  If there is no production log, the panel shows the clear-sky line and a
+  "No production log yet" note.
+- **Bottom panel:** the day's expected output by hour for each roof face in
+  your config (any number of faces, labeled with their names), plus the total
+  and the clear-sky total. The title shows the weather-adjusted score and the
+  max potential score.
+
+The chart uses the same config and model as `tesla_solar_bot.py`. If no panel
+wattage is set, the hourly panel uses relative units and the clear-sky kWh
+line is left out.
 
 ## Tesla setup (read-only)
 
@@ -258,11 +287,12 @@ the first energy site found is used and remembered in `config.json`.
 | --- | --- |
 | `tesla_solar_bot.py` | daily score |
 | `tesla_fleet.py` | read-only Tesla client and production log |
+| `daily_chart.py` | daily report chart (PNG in `charts/`) |
 | `config.example.toml` | example configuration; copy to `config.toml` |
 | `config.toml` | your configuration (gitignored) |
 | `private-key.pem`, `tokens.json`, `credentials.env`, `.oauth_state` | secrets (gitignored, chmod 600) |
 | `public-key.pem` | public key to host |
-| `weather_cache/`, `production_log.csv` | generated data (gitignored) |
+| `weather_cache/`, `production_log.csv`, `charts/` | generated data (gitignored) |
 
 ## License
 
